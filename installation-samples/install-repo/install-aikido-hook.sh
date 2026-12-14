@@ -34,6 +34,14 @@ case "$OS" in
     echo "Unsupported OS: $OS" >&2; exit 1 ;;
 esac
 
+# SHA-256 of each platform's zip for ${VERSION}. Update these together with VERSION.
+case "$PLATFORM" in
+  linux_ARM64)    EXPECTED_SHA256="5189137794c533d8a0e38bd7b82b50fd01a8c08b0c46644b1935d59b5c184990" ;;
+  linux_X86_64)   EXPECTED_SHA256="b375654ed2175e6de973026c3b45ead9691f9f060cd67c26f24dd497f7193d68" ;;
+  darwin_ARM64)   EXPECTED_SHA256="9acad3c20733de1ae44a64acc4f8096ddc2a619cc7e36cd60c7f0d51650ddc93" ;;
+  windows_X86_64) EXPECTED_SHA256="e69af3bcd30b874f25f07047d48a656d31f638d19c7f3625a0caec4f05ad685c" ;;
+esac
+
 DOWNLOAD_URL="${BASE_URL}/${PLATFORM}/aikido-pre-commit-local-scanner.zip"
 BINARY_NAME="aikido-local-scanner"
 
@@ -50,11 +58,28 @@ trap "rm -rf ${TMP_DIR}" EXIT
 
 # Download the zip file
 if command -v curl &> /dev/null; then
-    curl -L -o "${TMP_DIR}/aikido-local-scanner.zip" "${DOWNLOAD_URL}"
+    curl -fL -o "${TMP_DIR}/aikido-local-scanner.zip" "${DOWNLOAD_URL}"
 elif command -v wget &> /dev/null; then
     wget -O "${TMP_DIR}/aikido-local-scanner.zip" "${DOWNLOAD_URL}"
 else
     echo "❌ Neither curl nor wget found. Please install one of them."
+    exit 1
+fi
+
+echo "🔐 Verifying checksum..."
+if command -v sha256sum &> /dev/null; then
+    ACTUAL_SHA256="$(sha256sum "${TMP_DIR}/aikido-local-scanner.zip" | awk '{print $1}')"
+elif command -v shasum &> /dev/null; then
+    ACTUAL_SHA256="$(shasum -a 256 "${TMP_DIR}/aikido-local-scanner.zip" | awk '{print $1}')"
+else
+    echo "❌ Neither sha256sum nor shasum found. Cannot verify the download." >&2
+    exit 1
+fi
+
+if [ "${ACTUAL_SHA256}" != "${EXPECTED_SHA256}" ]; then
+    echo "❌ Checksum mismatch for the downloaded scanner. Aborting installation." >&2
+    echo "   Expected: ${EXPECTED_SHA256}" >&2
+    echo "   Actual:   ${ACTUAL_SHA256}" >&2
     exit 1
 fi
 
