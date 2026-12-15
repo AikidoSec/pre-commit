@@ -6,8 +6,14 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$VERSION = "v1.0.153"
+$VERSION = "v1.0.170"
 $BASE_URL = "https://aikido-local-scanner.s3.eu-west-1.amazonaws.com/$VERSION"
+
+# SHA-256 of each platform's zip for $VERSION. Update these together with VERSION.
+$EXPECTED_SHA256_BY_PLATFORM = @{
+    "windows_X86_64" = "e69af3bcd30b874f25f07047d48a656d31f638d19c7f3625a0caec4f05ad685c"
+    "windows_ARM64"  = "88ff31df4352cd9e9bb9efb7dd618352259c8ea97dd68eb453c5b2d3501673a1"
+}
 $INSTALL_DIR = Join-Path $env:USERPROFILE ".local\bin"
 $GLOBAL_HOOKS_DIR = Join-Path $env:USERPROFILE ".git-hooks"
 
@@ -63,6 +69,16 @@ try {
     }
     catch {
         Write-Error "Failed to download file: $_"
+        exit 1
+    }
+
+    Write-Host "Verifying checksum..." -ForegroundColor Cyan
+    $expectedSha256 = $EXPECTED_SHA256_BY_PLATFORM[$PLATFORM]
+    $actualSha256 = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash
+    if ($actualSha256 -ne $expectedSha256) {
+        Write-Host "Checksum mismatch for the downloaded scanner. Aborting installation." -ForegroundColor Red
+        Write-Host "Expected: $expectedSha256" -ForegroundColor Red
+        Write-Host "Actual:   $actualSha256" -ForegroundColor Red
         exit 1
     }
 
