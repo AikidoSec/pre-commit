@@ -2,7 +2,7 @@
 
 set -e
 
-VERSION="v1.0.170"
+VERSION="v1.0.171"
 BASE_URL="https://aikido-local-scanner.s3.eu-west-1.amazonaws.com/${VERSION}"
 INSTALL_DIR="${HOME}/.local/bin"
 HOOK_SCRIPT='.git/hooks/pre-commit'
@@ -36,10 +36,10 @@ esac
 
 # SHA-256 of each platform's zip for ${VERSION}. Update these together with VERSION.
 case "$PLATFORM" in
-  linux_ARM64)    EXPECTED_SHA256="5189137794c533d8a0e38bd7b82b50fd01a8c08b0c46644b1935d59b5c184990" ;;
-  linux_X86_64)   EXPECTED_SHA256="b375654ed2175e6de973026c3b45ead9691f9f060cd67c26f24dd497f7193d68" ;;
-  darwin_ARM64)   EXPECTED_SHA256="9acad3c20733de1ae44a64acc4f8096ddc2a619cc7e36cd60c7f0d51650ddc93" ;;
-  windows_X86_64) EXPECTED_SHA256="e69af3bcd30b874f25f07047d48a656d31f638d19c7f3625a0caec4f05ad685c" ;;
+  linux_ARM64)    EXPECTED_SHA256="af1ca5d275843394b0d79a9fdd50074e0dc0b36a7bd47d9b62e1b1cd50e7827f" ;;
+  linux_X86_64)   EXPECTED_SHA256="0aafc8ac4637fae46f5c1d7c3ac22b138cfbf69fea518828ce8ff6d8b002f74d" ;;
+  darwin_ARM64)   EXPECTED_SHA256="c13b089120124add3dde7424fb4dd04106d3457c9e401946b7b57784c8aa69cc" ;;
+  windows_X86_64) EXPECTED_SHA256="b1f32078c7193d3ce12af5f55e01db4ddfdbef51654c7195f5d36e68108efcfd" ;;
 esac
 
 DOWNLOAD_URL="${BASE_URL}/${PLATFORM}/aikido-pre-commit-local-scanner.zip"
