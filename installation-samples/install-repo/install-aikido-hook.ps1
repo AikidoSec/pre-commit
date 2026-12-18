@@ -2,13 +2,13 @@
 
 $ErrorActionPreference = "Stop"
 
-$VERSION = "v1.0.170"
+$VERSION = "v1.0.171"
 $BASE_URL = "https://aikido-local-scanner.s3.eu-west-1.amazonaws.com/$VERSION"
 
 # SHA-256 of each platform's zip for $VERSION. Update these together with VERSION.
 $EXPECTED_SHA256_BY_PLATFORM = @{
-    "windows_X86_64" = "e69af3bcd30b874f25f07047d48a656d31f638d19c7f3625a0caec4f05ad685c"
-    "windows_ARM64"  = "88ff31df4352cd9e9bb9efb7dd618352259c8ea97dd68eb453c5b2d3501673a1"
+    "windows_X86_64" = "b1f32078c7193d3ce12af5f55e01db4ddfdbef51654c7195f5d36e68108efcfd"
+    "windows_ARM64"  = "c553ee2ad13006a5e9aedb28f409c9b77db27a2bd98a975a1a0b35e7c59e8847"
 }
 $INSTALL_DIR = Join-Path $env:USERPROFILE ".local\bin"
 $HOOK_SCRIPT = '.git\hooks\pre-commit'
